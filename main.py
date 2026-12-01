@@ -147,13 +147,21 @@ def arc_points(cx, cy, r, a0, a1, step=8):
             for a in range(a0, a1 + 1, step)]
 
 
+def mix(a, b, t):
+    """Linear blend of two RGB colours (t=0 -> a, t=1 -> b)."""
+    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
 def draw() -> Canvas:
     c = Canvas(W, H)
 
     # ---- backdrop: warm gradient + soft halo ----
     c.vgrad(BG_TOP, BG_BOTTOM)
-    c.circle(512, 540, 400, GLOW)
-    c.circle(512, 540, 330, (255, 251, 240))
+    # stepped radial fade so the halo melts into the backdrop instead
+    # of ending on a hard circular edge
+    for i, r in enumerate((400, 370, 340, 310, 280)):
+        c.circle(512, 540, r, mix((255, 242, 214), (255, 251, 240),
+                                  i / 4.0))
 
     # ---- quiet decorations behind the robot ----
     c.bean(150, 300, 30, 20)
